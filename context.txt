@@ -1,0 +1,144 @@
+Campus HP - Project Context
+==========================
+
+Purpose
+-------
+Campus HP is a campus assistant and college discovery website for students
+exploring degree colleges and universities in Himachal Pradesh. Students can
+search and filter institutions, view detailed profiles, and create accounts.
+
+Technology
+----------
+- MongoDB with Mongoose for persistent institution and user records.
+- Express and Node.js for the JSON API.
+- React 18, Vite, React Router, and lucide-react for the frontend.
+- JWT authentication; passwords are hashed with bcryptjs.
+- npm workspaces manage the client and server packages.
+
+Project layout
+--------------
+- client/                         React/Vite application
+- client/src/App.jsx              Routes and shared page layout
+- client/src/pages/HomePage.jsx   Landing page, statistics, and featured profiles
+- client/src/pages/CollegesPage.jsx Directory search, filters, and pagination
+- client/src/pages/CollegeDetailsPage.jsx Individual institution profile
+- client/src/pages/AuthPage.jsx   Registration and login forms
+- client/src/context/AuthContext.jsx Authentication state and token handling
+- client/src/lib/api.js           API request helper
+- client/src/styles.css           Responsive visual styling
+- server/src/app.js               Express app, middleware, and API routes
+- server/src/server.js            Environment validation, DB connection, startup
+- server/src/config/db.js         MongoDB connection
+- server/src/models/College.js    Institution schema
+- server/src/models/User.js       User schema
+- server/src/middleware/auth.js   JWT authentication middleware
+- server/src/routes/colleges.js   College search, filters, stats, and detail APIs
+- server/src/routes/auth.js       Registration, login, and current-user APIs
+- server/src/scripts/seed.js      CSV-to-MongoDB import/upsert
+- himachal_pradesh_colleges.csv   Source dataset used by the seed script
+- server/.env.example             Local environment template
+- server/.env                     Local-only configuration; ignored by Git.
+                                  Do not copy secret values into this document.
+- README.md                       Setup instructions and API summary
+
+User-facing features
+--------------------
+- Search institutions by name, course/degree, or district.
+- Filter by district, degree, and government/private/university type.
+- Paginated college and university results.
+- Separate profile page for each college or university, including available
+  courses, address, phone, email, website, affiliation, and fee status.
+- Student registration, login, current-user lookup, and logout.
+- Responsive layouts for desktop and mobile.
+
+Data summary and caveats
+------------------------
+The CSV contains 241 records:
+- 216 college records:
+  - 109 government degree colleges affiliated with Himachal Pradesh University
+  - 27 other government colleges
+  - 9 government Sanskrit colleges
+  - 33 private degree/professional colleges
+  - 28 private B.Ed colleges
+  - 10 private Sanskrit colleges
+- 25 university records.
+
+The CSV was transcribed from the user-supplied
+Himachal_Pradesh_Colleges_Directory.pdf. The directory says to verify details
+with institutions. Fees are not present in the PDF, so fee values are blank.
+Missing phone numbers and websites are not fabricated; the UI presents those
+fields as unavailable. Course and contact details may change, and should be
+checked with institutions before admission decisions.
+
+Data fields include:
+college_id, record_type, college_name_as_published, ownership_or_category,
+district, address_as_published, courses_as_published, phone_as_published,
+email_as_published, total_annual_fee_inr, fee_academic_year,
+college_website_url, affiliated_university, university_website_url,
+directory_source_url, fee_status, record_status, source_note.
+
+The seed script preserves the CSV's source ID and upserts records, so rerunning
+it refreshes matching records instead of duplicating them.
+
+API endpoints
+-------------
+- GET  /api/health
+- GET  /api/colleges?q=&district=&degree=&category=&kind=&page=&limit=
+- GET  /api/colleges/filters
+- GET  /api/colleges/stats
+- GET  /api/colleges/:sourceId
+- POST /api/auth/register
+- POST /api/auth/login
+- GET  /api/auth/me                 Requires Authorization: Bearer <token>
+
+The list endpoint returns college records by default. Set kind=university to
+search universities. The degree filter uses case-insensitive token boundaries
+to avoid, for example, matching BA as part of MBA.
+
+Local development
+-----------------
+Requirements: Node.js 20+ and a running MongoDB instance, or a MongoDB Atlas
+connection string.
+
+From the project root in PowerShell:
+1. Copy server\.env.example to server\.env if it does not already exist.
+2. Set MONGO_URI and a private JWT_SECRET of at least 32 characters in
+   server\.env. Never share the real .env file or its secret.
+3. Run npm install.
+4. Run npm run seed to load the CSV.
+5. Run npm run dev to start the API and frontend together.
+6. Open http://localhost:5173.
+
+Useful commands:
+- npm run build  Builds the frontend.
+- npm run seed   Imports/refreshes the institution data.
+- npm run dev    Starts the API and Vite development server.
+
+The frontend runs on port 5173 and the API on port 5000 by default. Vite proxies
+/api requests to the API server. The local MongoDB database name in the sample
+configuration is campus_hp.
+
+Current validation/status
+-------------------------
+- Frontend production build completed successfully.
+- npm audit reported zero vulnerabilities after dependency updates.
+- CSV parsing verified 241 unique source IDs.
+- Database seed completed with 241 records; API reports 216 colleges,
+  25 universities, and 12 districts.
+- API checks covered search/filtering, profile lookup, registration, login,
+  and authenticated current-user retrieval.
+- Browser checks verified college cards, search results, a detail profile,
+  and registration/logout.
+- At last check, local MongoDB was reachable and the development frontend/API
+  were started for the user at http://127.0.0.1:5173 and port 5000.
+
+Known follow-up work
+--------------------
+- Obtain and verify current fee schedules before adding fee search.
+- Verify addresses, courses, affiliations, phone numbers, and websites with
+  official college sources before public launch.
+- Configure production hosting, production CORS origins, and a production
+  MongoDB connection before deployment.
+- The current dataset stores course offerings as source text in one field;
+  normalize courses into separate records if course-level fees or richer
+  course filtering are added.
